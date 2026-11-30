@@ -1,5 +1,5 @@
 // Service worker: guarda la app en el teléfono para que abra sin internet.
-const CACHE = 'sabor-express-v1';
+const CACHE = 'sabor-express-v2';
 const FILES = ['./', './index.html', './manifest.json',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 

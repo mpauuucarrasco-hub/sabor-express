@@ -114,19 +114,32 @@
 
 <script>
 /* ======== Datos y almacenamiento ======== */
-const KEY = 'saborExpress_v1';
+/* =====================================================================
+   DATOS DEL NEGOCIO: edita aquí contacto, horario, envío y precios.
+   Precios en dólares estadounidenses (USD).
+   ===================================================================== */
+const NEGOCIO = {
+  telefono: '02 600 1234',
+  whatsapp: '099 123 4567',
+  correo: 'soporte@saborexpress.com.ec',
+  horario: '8:00 am – 8:00 pm',
+  dias: 'Lun–Dom',
+  direccion: 'Av. Principal 123',
+  envio: 1.50            // costo de envío a domicilio en USD
+};
 const SEED_PRODUCTS = [
-  {id:1,name:'Hamburguesa Clásica',cat:'Hamburguesas',price:120,emoji:'🍔',desc:'Carne de res 150 g, queso cheddar, lechuga, jitomate y salsa de la casa.',active:true},
-  {id:2,name:'Hamburguesa BBQ',cat:'Hamburguesas',price:145,emoji:'🍔',desc:'Carne de res, tocino, aros de cebolla y salsa barbecue.',active:true},
-  {id:3,name:'Pizza Pepperoni',cat:'Pizzas',price:180,emoji:'🍕',desc:'Pizza mediana con mozzarella y pepperoni.',active:true},
-  {id:4,name:'Pizza Vegetariana',cat:'Pizzas',price:170,emoji:'🍕',desc:'Pimiento, champiñón, cebolla, aceituna y mozzarella.',active:true},
-  {id:5,name:'Tacos al Pastor (3)',cat:'Tacos',price:75,emoji:'🌮',desc:'Tortilla de maíz, cerdo al pastor, piña, cebolla y cilantro.',active:true},
-  {id:6,name:'Ensalada César',cat:'Ensaladas',price:95,emoji:'🥗',desc:'Lechuga romana, crutones, parmesano y aderezo César.',active:true},
-  {id:7,name:'Papas a la Francesa',cat:'Complementos',price:45,emoji:'🍟',desc:'Porción mediana con sal de mar.',active:true},
-  {id:8,name:'Refresco 600 ml',cat:'Bebidas',price:30,emoji:'🥤',desc:'Varios sabores.',active:true},
-  {id:9,name:'Agua de Horchata',cat:'Bebidas',price:35,emoji:'🥛',desc:'Agua fresca preparada en casa, 500 ml.',active:true},
-  {id:10,name:'Pastel de Chocolate',cat:'Postres',price:65,emoji:'🍰',desc:'Rebanada de pastel húmedo de chocolate.',active:true}
+  {id:1,name:'Hamburguesa Clásica',cat:'Hamburguesas',price:5.50,emoji:'🍔',desc:'Carne de res 150 g, queso cheddar, lechuga, tomate y salsa de la casa.',active:true},
+  {id:2,name:'Hamburguesa BBQ',cat:'Hamburguesas',price:6.50,emoji:'🍔',desc:'Carne de res, tocino, aros de cebolla y salsa barbecue.',active:true},
+  {id:3,name:'Pizza Pepperoni',cat:'Pizzas',price:8.99,emoji:'🍕',desc:'Pizza mediana con mozzarella y pepperoni.',active:true},
+  {id:4,name:'Pizza Vegetariana',cat:'Pizzas',price:8.50,emoji:'🍕',desc:'Pimiento, champiñón, cebolla, aceituna y mozzarella.',active:true},
+  {id:5,name:'Tacos al Pastor (3)',cat:'Tacos',price:4.50,emoji:'🌮',desc:'Tortilla de maíz, cerdo al pastor, piña, cebolla y cilantro.',active:true},
+  {id:6,name:'Ensalada César',cat:'Ensaladas',price:4.75,emoji:'🥗',desc:'Lechuga romana, crutones, parmesano y aderezo César.',active:true},
+  {id:7,name:'Papas Fritas',cat:'Complementos',price:2.00,emoji:'🍟',desc:'Porción mediana con sal de mar.',active:true},
+  {id:8,name:'Gaseosa 500 ml',cat:'Bebidas',price:1.00,emoji:'🥤',desc:'Varios sabores.',active:true},
+  {id:9,name:'Jugo Natural',cat:'Bebidas',price:1.75,emoji:'🧃',desc:'Jugo de fruta de temporada, 400 ml.',active:true},
+  {id:10,name:'Pastel de Chocolate',cat:'Postres',price:2.75,emoji:'🍰',desc:'Porción de pastel húmedo de chocolate.',active:true}
 ];
+const KEY = 'saborExpress_v2'; // cambiar el número reinicia los datos guardados en los teléfonos
 const STATUSES = ['Recibido','En preparación','En camino','Entregado'];
 
 function load(){
@@ -198,7 +211,7 @@ function viewHome(){
   </div>
   <h3>⭐ Recomendados</h3>
   ${fav.map(prodRow).join('')}
-  <div class="card muted">🕒 Horario: Lun–Dom 12:00–23:00 · 📍 Av. Principal 123</div>`;
+  <div class="card muted">🕒 Horario: ${NEGOCIO.dias} ${NEGOCIO.horario} · 📍 ${NEGOCIO.direccion}</div>`;
 }
 function prodRow(p){
   return `<div class="prod" onclick="openProduct(${p.id})">
@@ -242,7 +255,7 @@ $('#sheetBg').addEventListener('click', e=>{ if(e.target.id==='sheetBg') closeSh
 
 function viewCart(){
   if(!S.cart.length) return `<div class="empty"><span class="i">🛒</span>Tu carrito está vacío.<br><br><a class="btn" href="#menu">Explorar menú</a></div>`;
-  const sub = cartSubtotal(), fee = 25;
+  const sub = cartSubtotal(), fee = NEGOCIO.envio;
   return `
   ${S.cart.map((i,idx)=>{ const p=prod(i.id); if(!p) return ''; return `
     <div class="prod" style="cursor:default">
@@ -289,7 +302,7 @@ function setType(b){
   box.querySelector('input').required = orderType==='Domicilio'; sumBox();
 }
 function sumBox(){
-  const el=$('#sumBox'); if(!el) return; const sub=cartSubtotal(), fee=orderType==='Domicilio'?25:0;
+  const el=$('#sumBox'); if(!el) return; const sub=cartSubtotal(), fee=orderType==='Domicilio'?NEGOCIO.envio:0;
   el.innerHTML = `<b>Resumen</b>
     ${S.cart.map(i=>`<div class="row muted"><span>${i.qty}× ${esc(prod(i.id)?.name)}</span><span>${money((prod(i.id)?.price||0)*i.qty)}</span></div>`).join('')}
     <div class="row"><span>Envío</span><span>${money(fee)}</span></div>
@@ -297,7 +310,7 @@ function sumBox(){
 }
 function placeOrder(e){
   e.preventDefault(); const f = new FormData(e.target);
-  const fee = orderType==='Domicilio'?25:0;
+  const fee = orderType==='Domicilio'?NEGOCIO.envio:0;
   const order = {
     id: 1000 + S.orders.length + 1, date: new Date().toISOString(), type: orderType, status:0,
     items: S.cart.map(i=>({name:prod(i.id).name, emoji:prod(i.id).emoji, price:prod(i.id).price, qty:i.qty, note:i.note})),
@@ -319,7 +332,7 @@ function viewOrders(){
   list.map(o=>`
     <div class="card">
       <div class="row"><b>Pedido #${o.id}</b><span class="status st-${o.status}">${STATUSES[o.status]}</span></div>
-      <div class="muted">${new Date(o.date).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})} · ${esc(o.type)} · ${esc(o.pay)}</div>
+      <div class="muted">${new Date(o.date).toLocaleString('es-EC',{dateStyle:'medium',timeStyle:'short'})} · ${esc(o.type)} · ${esc(o.pay)}</div>
       <div class="steps">${STATUSES.map((_,i)=>`<div class="${i<=o.status?'on':''}"></div>`).join('')}</div>
       <div style="margin-top:10px">${o.items.map(i=>`<div class="row" style="padding:2px 0;font-size:14px"><span>${esc(i.emoji)} ${i.qty}× ${esc(i.name)}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}</div>
       <div class="row total"><span>Total</span><span>${money(o.total)}</span></div>
@@ -366,14 +379,14 @@ function viewSupport(){
   return `
   <div class="card">
     <b>📞 Contáctanos</b>
-    <div class="row"><span>Teléfono</span><a href="tel:+520000000000" class="price">55 0000 0000</a></div>
-    <div class="row"><span>WhatsApp</span><span class="price">55 1111 1111</span></div>
-    <div class="row"><span>Correo</span><span class="price">soporte@saborexpress.mx</span></div>
-    <div class="row"><span>Horario</span><span>12:00 – 23:00</span></div>
+    <div class="row"><span>Teléfono</span><a href="tel:${NEGOCIO.telefono.replace(/\s/g,'')}" class="price">${NEGOCIO.telefono}</a></div>
+    <div class="row"><span>WhatsApp</span><span class="price">${NEGOCIO.whatsapp}</span></div>
+    <div class="row"><span>Correo</span><a href="mailto:${NEGOCIO.correo}" class="price">${NEGOCIO.correo}</a></div>
+    <div class="row"><span>Horario</span><span>${NEGOCIO.dias} ${NEGOCIO.horario}</span></div>
   </div>
   <h3>Preguntas frecuentes</h3>
   <details><summary>¿Cuánto tarda mi pedido?</summary><p>Entre 30 y 45 minutos a domicilio; 15–20 minutos para recoger.</p></details>
-  <details><summary>¿Cuál es el costo de envío?</summary><p>$25.00 dentro de la zona de cobertura. Recoger en sucursal no tiene costo.</p></details>
+  <details><summary>¿Cuál es el costo de envío?</summary><p>${money(NEGOCIO.envio)} dentro de la zona de cobertura. Recoger en sucursal no tiene costo.</p></details>
   <details><summary>¿Puedo cancelar un pedido?</summary><p>Sí, mientras esté en estado "Recibido". Desde Mis pedidos toca "Cancelar".</p></details>
   <details><summary>¿Qué métodos de pago aceptan?</summary><p>Efectivo, tarjeta con terminal al recibir y transferencia.</p></details>
   <h3>Enviar un mensaje</h3>
@@ -411,7 +424,7 @@ function editProduct(id){
     <h2>${id?'Editar':'Nuevo'} producto</h2>
     <form id="pf">
       <label>Nombre</label><input name="name" required value="${esc(p.name)}">
-      <div class="grid2"><div><label>Precio ($)</label><input name="price" type="number" min="1" step="0.5" required value="${esc(p.price)}"></div>
+      <div class="grid2"><div><label>Precio (USD)</label><input name="price" type="number" min="0.25" step="0.01" required value="${esc(p.price)}"></div>
       <div><label>Ícono (emoji)</label><input name="emoji" maxlength="4" value="${esc(p.emoji)}"></div></div>
       <label>Categoría</label><input name="cat" list="cats" required value="${esc(p.cat)}"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
       <label>Descripción</label><textarea name="desc" rows="3">${esc(p.desc)}</textarea>
