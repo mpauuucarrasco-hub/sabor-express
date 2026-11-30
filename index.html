@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<meta name="description" content="Pide comida de Sabor Express a domicilio o para llevar.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<!-- iOS: permite instalar en pantalla de inicio y abrir sin barra de Safari -->
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sabor Express">
+<title>Sabor Express</title>
+<style>
+  :root{
+    --bg:#f6f1ea; --surface:#ffffff; --text:#2a1d14; --muted:#7a6a5d; --line:#e8ded2;
+    --brand:#c2410c; --brand-2:#ea580c; --brand-soft:#fde8d8; --ok:#15803d; --ok-soft:#dcfce7;
+    --warn:#a16207; --warn-soft:#fef3c7; --danger:#b91c1c; --shadow:0 2px 10px rgba(60,30,10,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#2a1d14;color:var(--text);display:flex;justify-content:center}
+  .app{width:100%;max-width:420px;height:100vh;height:100dvh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+  @media (min-width:500px){.app{height:860px;max-height:96vh;margin:2vh 0;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.4)}}
+  header.top{background:var(--brand);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;flex-shrink:0}
+  header.top h1{font-size:18px;flex:1}
+  header.top button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
+  main{flex:1;overflow-y:auto;padding:16px;padding-bottom:24px}
+  nav.tabs{display:flex;background:var(--surface);border-top:1px solid var(--line);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabs a{flex:1;text-align:center;padding:8px 0 10px;color:var(--muted);text-decoration:none;font-size:11px;position:relative}
+  nav.tabs a span.i{display:block;font-size:22px;line-height:1.2}
+  nav.tabs a.active{color:var(--brand);font-weight:600}
+  .badge{position:absolute;top:2px;left:50%;margin-left:6px;background:var(--danger);color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;font-weight:700}
+  h2{font-size:20px;margin-bottom:12px} h3{font-size:16px;margin:18px 0 10px}
+  .card{background:var(--surface);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+  .hero{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-radius:20px;padding:20px;margin-bottom:16px}
+  .hero h2{margin-bottom:6px} .hero p{opacity:.92;font-size:14px;margin-bottom:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
+  .btn.light{background:#fff;color:var(--brand)} .btn.ghost{background:var(--brand-soft);color:var(--brand)}
+  .btn.block{width:100%} .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  .btn.danger{background:#fee2e2;color:var(--danger)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .quick{background:var(--surface);border-radius:16px;padding:14px;text-align:center;box-shadow:var(--shadow);text-decoration:none;color:var(--text);cursor:pointer}
+  .quick .i{font-size:28px;display:block;margin-bottom:4px} .quick small{color:var(--muted)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+  .chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--text)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:var(--surface);color:var(--text);font-family:inherit}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--brand-2);border-color:transparent}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  .prod{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:16px;padding:12px;box-shadow:var(--shadow);margin-bottom:10px;cursor:pointer}
+  .emoji{width:64px;height:64px;border-radius:14px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0}
+  .prod .info{flex:1;min-width:0} .prod .info b{display:block;font-size:15px}
+  .prod .info p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .price{color:var(--brand);font-weight:700}
+  .add{width:36px;height:36px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:20px;cursor:pointer;flex-shrink:0}
+  .qty{display:flex;align-items:center;gap:8px} .qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:16px;cursor:pointer;color:var(--text)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+  .total{font-size:18px;font-weight:700;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px}
+  .muted{color:var(--muted);font-size:13px}
+  .empty{text-align:center;padding:40px 10px;color:var(--muted)} .empty .i{font-size:54px;display:block;margin-bottom:10px}
+  .status{font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+  .st-0{background:var(--warn-soft);color:var(--warn)} .st-1{background:#dbeafe;color:#1d4ed8} .st-2{background:var(--brand-soft);color:var(--brand)} .st-3{background:var(--ok-soft);color:var(--ok)}
+  .steps{display:flex;gap:4px;margin-top:10px} .steps div{flex:1;height:5px;border-radius:3px;background:var(--line)} .steps div.on{background:var(--ok)}
+  .avatar{width:72px;height:72px;border-radius:50%;background:var(--brand);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px} .seg button{flex:1;border:0;background:none;padding:8px;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text)} .seg button.on{background:var(--surface);font-weight:600;box-shadow:var(--shadow)}
+  details{background:var(--surface);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow)} summary{cursor:pointer;font-weight:600;font-size:14px} details p{margin-top:8px;font-size:14px;color:var(--muted)}
+  .toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:#2a1d14;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none;align-items:flex-end}
+  .sheet-bg.open{display:flex}
+  .sheet{background:var(--bg);width:100%;border-radius:22px 22px 0 0;padding:18px 16px 22px;max-height:88%;overflow-y:auto}
+  .sheet .big{font-size:80px;text-align:center;background:var(--brand-soft);border-radius:18px;padding:16px;margin-bottom:12px}
+  .drawer{position:absolute;top:0;bottom:0;left:0;width:76%;background:var(--surface);z-index:25;transform:translateX(-100%);transition:.25s;padding:20px 0}
+  .drawer.open{transform:none}
+  .drawer a{display:flex;gap:12px;padding:14px 20px;color:var(--text);text-decoration:none;font-size:15px} .drawer a:hover,.drawer a.active{background:var(--brand-soft);color:var(--brand)}
+  .drawer .head{padding:0 20px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .pill{display:inline-block;background:var(--ok-soft);color:var(--ok);font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+  .pill.off{background:#fee2e2;color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <button id="menuBtn" aria-label="Abrir menú">☰</button>
+    <h1 id="title">Sabor Express</h1>
+    <button id="cartBtn" aria-label="Ver carrito">🛒</button>
+  </header>
+  <main id="view"></main>
+  <nav class="tabs" id="tabs">
+    <a href="#inicio" data-r="inicio"><span class="i">🏠</span>Inicio</a>
+    <a href="#menu" data-r="menu"><span class="i">🍽️</span>Menú</a>
+    <a href="#carrito" data-r="carrito"><span class="i">🛒</span>Carrito<span class="badge" id="badge" hidden>0</span></a>
+    <a href="#pedidos" data-r="pedidos"><span class="i">🧾</span>Pedidos</a>
+    <a href="#perfil" data-r="perfil"><span class="i">👤</span>Perfil</a>
+  </nav>
+
+  <div class="drawer" id="drawer">
+    <div class="head"><b style="font-size:18px">🍔 Sabor Express</b><div class="muted">Pide fácil, come rico</div></div>
+    <a href="#inicio" data-r="inicio">🏠 Inicio</a>
+    <a href="#menu" data-r="menu">🍽️ Menú</a>
+    <a href="#carrito" data-r="carrito">🛒 Carrito</a>
+    <a href="#pedidos" data-r="pedidos">🧾 Mis pedidos</a>
+    <a href="#perfil" data-r="perfil">👤 Perfil</a>
+    <a href="#admin" data-r="admin">🛠️ Gestión de productos</a>
+    <a href="#soporte" data-r="soporte">💬 Contacto y soporte</a>
+  </div>
+  <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ======== Datos y almacenamiento ======== */
+const KEY = 'saborExpress_v1';
+const SEED_PRODUCTS = [
+  {id:1,name:'Hamburguesa Clásica',cat:'Hamburguesas',price:120,emoji:'🍔',desc:'Carne de res 150 g, queso cheddar, lechuga, jitomate y salsa de la casa.',active:true},
+  {id:2,name:'Hamburguesa BBQ',cat:'Hamburguesas',price:145,emoji:'🍔',desc:'Carne de res, tocino, aros de cebolla y salsa barbecue.',active:true},
+  {id:3,name:'Pizza Pepperoni',cat:'Pizzas',price:180,emoji:'🍕',desc:'Pizza mediana con mozzarella y pepperoni.',active:true},
+  {id:4,name:'Pizza Vegetariana',cat:'Pizzas',price:170,emoji:'🍕',desc:'Pimiento, champiñón, cebolla, aceituna y mozzarella.',active:true},
+  {id:5,name:'Tacos al Pastor (3)',cat:'Tacos',price:75,emoji:'🌮',desc:'Tortilla de maíz, cerdo al pastor, piña, cebolla y cilantro.',active:true},
+  {id:6,name:'Ensalada César',cat:'Ensaladas',price:95,emoji:'🥗',desc:'Lechuga romana, crutones, parmesano y aderezo César.',active:true},
+  {id:7,name:'Papas a la Francesa',cat:'Complementos',price:45,emoji:'🍟',desc:'Porción mediana con sal de mar.',active:true},
+  {id:8,name:'Refresco 600 ml',cat:'Bebidas',price:30,emoji:'🥤',desc:'Varios sabores.',active:true},
+  {id:9,name:'Agua de Horchata',cat:'Bebidas',price:35,emoji:'🥛',desc:'Agua fresca preparada en casa, 500 ml.',active:true},
+  {id:10,name:'Pastel de Chocolate',cat:'Postres',price:65,emoji:'🍰',desc:'Rebanada de pastel húmedo de chocolate.',active:true}
+];
+const STATUSES = ['Recibido','En preparación','En camino','Entregado'];
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.products) return s; }catch(e){}
+  return {products:SEED_PRODUCTS, cart:[], orders:[], tickets:[], nextId:11,
+    user:{name:'Cliente Invitado',email:'',phone:'',address:''}};
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} updateBadge(); }
+
+const $ = s => document.querySelector(s);
+const money = n => '$' + Number(n).toFixed(2);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const prod = id => S.products.find(p => p.id === id);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
+function cartCount(){ return S.cart.reduce((a,i)=>a+i.qty,0); }
+function cartSubtotal(){ return S.cart.reduce((a,i)=>a+(prod(i.id)?.price||0)*i.qty,0); }
+function updateBadge(){ const b=$('#badge'), n=cartCount(); b.hidden=!n; b.textContent=n; }
+
+/* ======== Carrito ======== */
+function addToCart(id, qty=1, note=''){
+  const it = S.cart.find(i=>i.id===id && i.note===note);
+  if(it) it.qty += qty; else S.cart.push({id,qty,note});
+  save(); toast('Agregado al carrito ✔');
+}
+function changeQty(idx, d){ S.cart[idx].qty += d; if(S.cart[idx].qty<=0) S.cart.splice(idx,1); save(); render(); }
+
+/* ======== Router ======== */
+const ROUTES = {
+  inicio:['Sabor Express',viewHome], menu:['Menú',viewMenu], carrito:['Mi carrito',viewCart],
+  checkout:['Confirmar pedido',viewCheckout], pedidos:['Mis pedidos',viewOrders],
+  perfil:['Mi perfil',viewProfile], soporte:['Contacto y soporte',viewSupport], admin:['Gestión de productos',viewAdmin]
+};
+let menuCat='Todos', menuQuery='', orderTab='activos';
+function route(){ return (location.hash.slice(1) || 'inicio').split('/')[0]; }
+function render(){
+  const r = ROUTES[route()] ? route() : 'inicio';
+  $('#title').textContent = ROUTES[r][0];
+  if(r==='checkout') orderType='Domicilio';
+  $('#view').innerHTML = ROUTES[r][1]();
+  if(r==='checkout') sumBox();
+  $('#view').scrollTop = 0;
+  document.querySelectorAll('[data-r]').forEach(a=>a.classList.toggle('active', a.dataset.r===r || (r==='checkout'&&a.dataset.r==='carrito')));
+  closeDrawer(); updateBadge();
+}
+window.addEventListener('hashchange', render);
+function go(r){ location.hash = r; }
+
+/* ======== Pantallas ======== */
+function viewHome(){
+  const fav = S.products.filter(p=>p.active).slice(0,4);
+  const active = S.orders.filter(o=>o.status<3);
+  return `
+  <div class="hero">
+    <h2>¡Hola, ${esc(S.user.name.split(' ')[0])}! 👋</h2>
+    <p>Tu comida favorita a unos clics. Pide para llevar o a domicilio.</p>
+    <a class="btn light" href="#menu">Ver el menú →</a>
+  </div>
+  ${active.length ? `<div class="card" onclick="go('pedidos')" style="cursor:pointer">
+     <div class="row"><b>Pedido #${active[0].id}</b><span class="status st-${active[0].status}">${STATUSES[active[0].status]}</span></div>
+     <div class="steps">${STATUSES.map((_,i)=>`<div class="${i<=active[0].status?'on':''}"></div>`).join('')}</div>
+   </div>`:''}
+  ${installCard()}
+  <div class="grid2">
+    <a class="quick" href="#menu"><span class="i">🍽️</span><b>Menú</b><br><small>${S.products.filter(p=>p.active).length} platillos</small></a>
+    <a class="quick" href="#carrito"><span class="i">🛒</span><b>Carrito</b><br><small>${cartCount()} artículos</small></a>
+    <a class="quick" href="#pedidos"><span class="i">🧾</span><b>Pedidos</b><br><small>${S.orders.length} realizados</small></a>
+    <a class="quick" href="#soporte"><span class="i">💬</span><b>Soporte</b><br><small>Te ayudamos</small></a>
+  </div>
+  <h3>⭐ Recomendados</h3>
+  ${fav.map(prodRow).join('')}
+  <div class="card muted">🕒 Horario: Lun–Dom 12:00–23:00 · 📍 Av. Principal 123</div>`;
+}
+function prodRow(p){
+  return `<div class="prod" onclick="openProduct(${p.id})">
+    <div class="emoji">${esc(p.emoji)}</div>
+    <div class="info"><b>${esc(p.name)}</b><p>${esc(p.desc)}</p><span class="price">${money(p.price)}</span></div>
+    <button class="add" aria-label="Agregar" onclick="event.stopPropagation();addToCart(${p.id})">+</button>
+  </div>`;
+}
+function viewMenu(){
+  const cats = ['Todos', ...new Set(S.products.filter(p=>p.active).map(p=>p.cat))];
+  const q = menuQuery.toLowerCase();
+  const list = S.products.filter(p=>p.active && (menuCat==='Todos'||p.cat===menuCat) && (!q || (p.name+' '+p.desc).toLowerCase().includes(q)));
+  return `
+  <input id="search" placeholder="🔍 Buscar platillo..." value="${esc(menuQuery)}" oninput="menuQuery=this.value;refreshMenu()" style="margin-bottom:12px">
+  <div class="chips">${cats.map(c=>`<button class="chip ${c===menuCat?'on':''}" onclick="menuCat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+  <div id="menuList">${list.length ? list.map(prodRow).join('') : `<div class="empty"><span class="i">🔎</span>No encontramos platillos.</div>`}</div>`;
+}
+function refreshMenu(){ // actualiza solo la lista para no perder el foco del buscador
+  const tmp = document.createElement('div'); tmp.innerHTML = viewMenu();
+  $('#menuList').innerHTML = tmp.querySelector('#menuList').innerHTML;
+}
+function openProduct(id){
+  const p = prod(id); let q = 1;
+  $('#sheet').innerHTML = `
+    <div class="big">${esc(p.emoji)}</div>
+    <div class="row"><h2 style="margin:0">${esc(p.name)}</h2><span class="price" style="font-size:18px">${money(p.price)}</span></div>
+    <p class="muted" style="margin:6px 0 4px">${esc(p.cat)}</p>
+    <p style="font-size:15px">${esc(p.desc)}</p>
+    <label>Indicaciones especiales</label>
+    <input id="pNote" placeholder="Ej. sin cebolla">
+    <div class="row" style="margin-top:14px">
+      <div class="qty"><button onclick="pq(-1)">−</button><b id="pQ">1</b><button onclick="pq(1)">+</button></div>
+      <button class="btn" id="pAdd" style="flex:1;margin-left:12px">Agregar ${money(p.price)}</button>
+    </div>`;
+  window.pq = d => { q=Math.max(1,q+d); $('#pQ').textContent=q; $('#pAdd').textContent='Agregar '+money(p.price*q); };
+  $('#pAdd').onclick = () => { addToCart(id,q,$('#pNote').value.trim()); closeSheet(); if(route()==='inicio') render(); };
+  $('#sheetBg').classList.add('open');
+}
+function closeSheet(){ $('#sheetBg').classList.remove('open'); }
+$('#sheetBg').addEventListener('click', e=>{ if(e.target.id==='sheetBg') closeSheet(); });
+
+function viewCart(){
+  if(!S.cart.length) return `<div class="empty"><span class="i">🛒</span>Tu carrito está vacío.<br><br><a class="btn" href="#menu">Explorar menú</a></div>`;
+  const sub = cartSubtotal(), fee = 25;
+  return `
+  ${S.cart.map((i,idx)=>{ const p=prod(i.id); if(!p) return ''; return `
+    <div class="prod" style="cursor:default">
+      <div class="emoji" style="width:52px;height:52px;font-size:28px">${esc(p.emoji)}</div>
+      <div class="info"><b>${esc(p.name)}</b>${i.note?`<p>📝 ${esc(i.note)}</p>`:''}<span class="price">${money(p.price*i.qty)}</span></div>
+      <div class="qty"><button onclick="changeQty(${idx},-1)">−</button><b>${i.qty}</b><button onclick="changeQty(${idx},1)">+</button></div>
+    </div>`;}).join('')}
+  <div class="card">
+    <div class="row"><span>Subtotal</span><span>${money(sub)}</span></div>
+    <div class="row"><span>Envío (si aplica)</span><span>${money(fee)}</span></div>
+    <div class="row total"><span>Total estimado</span><span>${money(sub+fee)}</span></div>
+  </div>
+  <a class="btn block" href="#checkout">Continuar al pago →</a>
+  <button class="btn ghost block" style="margin-top:8px" onclick="if(confirm('¿Vaciar el carrito?')){S.cart=[];save();render()}">Vaciar carrito</button>`;
+}
+function viewCheckout(){
+  if(!S.cart.length){ setTimeout(()=>go('carrito')); return ''; }
+  const u = S.user;
+  return `
+  <form onsubmit="placeOrder(event)">
+    <div class="card">
+      <b>Tipo de entrega</b>
+      <div class="seg" style="margin-top:8px" id="segType">
+        <button type="button" class="on" data-v="Domicilio" onclick="setType(this)">🛵 Domicilio</button>
+        <button type="button" data-v="Para llevar" onclick="setType(this)">🥡 Recoger</button>
+      </div>
+      <label>Nombre</label><input name="name" required value="${esc(u.name)}">
+      <label>Teléfono</label><input name="phone" required type="tel" pattern="[0-9 +()-]{7,}" value="${esc(u.phone)}" placeholder="10 dígitos">
+      <div id="addrBox"><label>Dirección de entrega</label><input name="address" value="${esc(u.address)}" placeholder="Calle, número, colonia" required></div>
+    </div>
+    <div class="card">
+      <b>Método de pago</b>
+      <select name="pay" style="margin-top:8px"><option>Efectivo al recibir</option><option>Tarjeta al recibir (terminal)</option><option>Transferencia</option></select>
+      <label>Comentarios del pedido</label><textarea name="notes" rows="2" placeholder="Opcional"></textarea>
+    </div>
+    <div class="card" id="sumBox"></div>
+    <button class="btn block" type="submit">✅ Confirmar pedido</button>
+  </form>`;
+}
+let orderType='Domicilio';
+function setType(b){
+  orderType=b.dataset.v; document.querySelectorAll('#segType button').forEach(x=>x.classList.toggle('on',x===b));
+  const box=$('#addrBox'); box.style.display = orderType==='Domicilio'?'':'none';
+  box.querySelector('input').required = orderType==='Domicilio'; sumBox();
+}
+function sumBox(){
+  const el=$('#sumBox'); if(!el) return; const sub=cartSubtotal(), fee=orderType==='Domicilio'?25:0;
+  el.innerHTML = `<b>Resumen</b>
+    ${S.cart.map(i=>`<div class="row muted"><span>${i.qty}× ${esc(prod(i.id)?.name)}</span><span>${money((prod(i.id)?.price||0)*i.qty)}</span></div>`).join('')}
+    <div class="row"><span>Envío</span><span>${money(fee)}</span></div>
+    <div class="row total"><span>Total</span><span>${money(sub+fee)}</span></div>`;
+}
+function placeOrder(e){
+  e.preventDefault(); const f = new FormData(e.target);
+  const fee = orderType==='Domicilio'?25:0;
+  const order = {
+    id: 1000 + S.orders.length + 1, date: new Date().toISOString(), type: orderType, status:0,
+    items: S.cart.map(i=>({name:prod(i.id).name, emoji:prod(i.id).emoji, price:prod(i.id).price, qty:i.qty, note:i.note})),
+    subtotal: cartSubtotal(), fee, total: cartSubtotal()+fee,
+    name:f.get('name'), phone:f.get('phone'), address: orderType==='Domicilio'?f.get('address'):'', pay:f.get('pay'), notes:f.get('notes')
+  };
+  S.orders.unshift(order); S.cart=[];
+  if(!S.user.phone) S.user.phone=order.phone; if(!S.user.address && order.address) S.user.address=order.address;
+  save(); orderTab='activos'; go('pedidos'); toast('¡Pedido #'+order.id+' enviado! 🎉');
+}
+function viewOrders(){
+  const list = S.orders.filter(o => orderTab==='activos' ? o.status<3 : o.status===3);
+  return `
+  <div class="seg">
+    <button class="${orderTab==='activos'?'on':''}" onclick="orderTab='activos';render()">En curso</button>
+    <button class="${orderTab==='hist'?'on':''}" onclick="orderTab='hist';render()">Historial</button>
+  </div>
+  ${!list.length ? `<div class="empty"><span class="i">🧾</span>${orderTab==='activos'?'No tienes pedidos en curso.':'Aún no hay pedidos entregados.'}<br><br><a class="btn" href="#menu">Hacer un pedido</a></div>` :
+  list.map(o=>`
+    <div class="card">
+      <div class="row"><b>Pedido #${o.id}</b><span class="status st-${o.status}">${STATUSES[o.status]}</span></div>
+      <div class="muted">${new Date(o.date).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})} · ${esc(o.type)} · ${esc(o.pay)}</div>
+      <div class="steps">${STATUSES.map((_,i)=>`<div class="${i<=o.status?'on':''}"></div>`).join('')}</div>
+      <div style="margin-top:10px">${o.items.map(i=>`<div class="row" style="padding:2px 0;font-size:14px"><span>${esc(i.emoji)} ${i.qty}× ${esc(i.name)}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}</div>
+      <div class="row total"><span>Total</span><span>${money(o.total)}</span></div>
+      <div class="row" style="margin-top:6px">
+        ${o.status<3?`<button class="btn sm ghost" onclick="advance(${o.id})">Simular avance ▶</button>`:`<button class="btn sm ghost" onclick="reorder(${o.id})">🔁 Volver a pedir</button>`}
+        ${o.status===0?`<button class="btn sm danger" onclick="cancelOrder(${o.id})">Cancelar</button>`:''}
+      </div>
+    </div>`).join('')}`;
+}
+function advance(id){ const o=S.orders.find(o=>o.id===id); o.status=Math.min(3,o.status+1); save(); render(); toast('Estado: '+STATUSES[o.status]); }
+function cancelOrder(id){ if(!confirm('¿Cancelar este pedido?')) return; S.orders=S.orders.filter(o=>o.id!==id); save(); render(); toast('Pedido cancelado'); }
+function reorder(id){
+  const o=S.orders.find(o=>o.id===id); let missing=0;
+  o.items.forEach(i=>{ const p=S.products.find(p=>p.name===i.name&&p.active); if(p){ const c=S.cart.find(c=>c.id===p.id&&c.note===i.note); c?c.qty+=i.qty:S.cart.push({id:p.id,qty:i.qty,note:i.note}); } else missing++; });
+  save(); go('carrito'); toast(missing?'Algunos productos ya no están disponibles':'Productos agregados al carrito');
+}
+function viewProfile(){
+  const u=S.user, spent=S.orders.reduce((a,o)=>a+o.total,0);
+  return `
+  <div class="card" style="display:flex;gap:14px;align-items:center">
+    <div class="avatar">${esc((u.name||'?')[0].toUpperCase())}</div>
+    <div><b style="font-size:17px">${esc(u.name)}</b><div class="muted">${esc(u.email||'Sin correo registrado')}</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:12px">
+    <div class="quick"><b style="font-size:22px">${S.orders.length}</b><br><small>Pedidos</small></div>
+    <div class="quick"><b style="font-size:22px">${money(spent)}</b><br><small>Total gastado</small></div>
+  </div>
+  <form class="card" onsubmit="saveProfile(event)">
+    <b>Datos personales</b>
+    <label>Nombre completo</label><input name="name" required value="${esc(u.name)}">
+    <label>Correo electrónico</label><input name="email" type="email" value="${esc(u.email)}" placeholder="correo@ejemplo.com">
+    <label>Teléfono</label><input name="phone" type="tel" value="${esc(u.phone)}">
+    <label>Dirección predeterminada</label><input name="address" value="${esc(u.address)}">
+    <button class="btn block" style="margin-top:14px">Guardar cambios</button>
+  </form>
+  ${installCard()}
+  <a class="btn ghost block" href="#admin">🛠️ Gestión de productos (administrador)</a>
+  <button class="btn danger block" style="margin-top:8px" onclick="resetAll()">Restablecer datos de demostración</button>`;
+}
+function saveProfile(e){ e.preventDefault(); const f=new FormData(e.target); ['name','email','phone','address'].forEach(k=>S.user[k]=f.get(k).trim()); save(); render(); toast('Perfil actualizado'); }
+function resetAll(){ if(!confirm('Se borrarán pedidos, carrito y cambios al menú. ¿Continuar?')) return; try{localStorage.removeItem(KEY)}catch(e){} S=load(); go('inicio'); render(); toast('Datos restablecidos'); }
+
+function viewSupport(){
+  return `
+  <div class="card">
+    <b>📞 Contáctanos</b>
+    <div class="row"><span>Teléfono</span><a href="tel:+520000000000" class="price">55 0000 0000</a></div>
+    <div class="row"><span>WhatsApp</span><span class="price">55 1111 1111</span></div>
+    <div class="row"><span>Correo</span><span class="price">soporte@saborexpress.mx</span></div>
+    <div class="row"><span>Horario</span><span>12:00 – 23:00</span></div>
+  </div>
+  <h3>Preguntas frecuentes</h3>
+  <details><summary>¿Cuánto tarda mi pedido?</summary><p>Entre 30 y 45 minutos a domicilio; 15–20 minutos para recoger.</p></details>
+  <details><summary>¿Cuál es el costo de envío?</summary><p>$25.00 dentro de la zona de cobertura. Recoger en sucursal no tiene costo.</p></details>
+  <details><summary>¿Puedo cancelar un pedido?</summary><p>Sí, mientras esté en estado "Recibido". Desde Mis pedidos toca "Cancelar".</p></details>
+  <details><summary>¿Qué métodos de pago aceptan?</summary><p>Efectivo, tarjeta con terminal al recibir y transferencia.</p></details>
+  <h3>Enviar un mensaje</h3>
+  <form class="card" onsubmit="sendTicket(event)">
+    <label>Asunto</label>
+    <select name="subject"><option>Problema con mi pedido</option><option>Sugerencia</option><option>Facturación</option><option>Otro</option></select>
+    <label>Mensaje</label><textarea name="msg" rows="4" required placeholder="Cuéntanos en qué te ayudamos"></textarea>
+    <button class="btn block" style="margin-top:12px">Enviar mensaje</button>
+  </form>
+  ${S.tickets.length?`<h3>Mis mensajes</h3>${S.tickets.map(t=>`<div class="card"><div class="row"><b>${esc(t.subject)}</b><span class="status st-1">Recibido</span></div><p class="muted">${esc(t.msg)}</p></div>`).join('')}`:''}`;
+}
+function sendTicket(e){ e.preventDefault(); const f=new FormData(e.target); S.tickets.unshift({subject:f.get('subject'),msg:f.get('msg'),date:Date.now()}); save(); render(); toast('Mensaje enviado. Te responderemos pronto.'); }
+
+function viewAdmin(){
+  return `
+  <p class="muted" style="margin-bottom:10px">Administra el menú del restaurante: agrega, edita, oculta o elimina platillos.</p>
+  <button class="btn block" onclick="editProduct()">＋ Nuevo producto</button>
+  <h3>Productos (${S.products.length})</h3>
+  ${S.products.map(p=>`
+    <div class="prod" style="cursor:default">
+      <div class="emoji" style="width:48px;height:48px;font-size:26px">${esc(p.emoji)}</div>
+      <div class="info"><b>${esc(p.name)}</b><p>${esc(p.cat)} · <span class="price">${money(p.price)}</span></p>
+        <span class="pill ${p.active?'':'off'}">${p.active?'Disponible':'Agotado'}</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="btn sm ghost" onclick="editProduct(${p.id})">Editar</button>
+        <button class="btn sm ghost" onclick="toggleProd(${p.id})">${p.active?'Ocultar':'Activar'}</button>
+      </div>
+    </div>`).join('')}`;
+}
+function toggleProd(id){ const p=prod(id); p.active=!p.active; save(); render(); }
+function editProduct(id){
+  const p = id ? prod(id) : {name:'',cat:'',price:'',emoji:'🍽️',desc:'',active:true};
+  const cats=[...new Set(S.products.map(p=>p.cat))];
+  $('#sheet').innerHTML = `
+    <h2>${id?'Editar':'Nuevo'} producto</h2>
+    <form id="pf">
+      <label>Nombre</label><input name="name" required value="${esc(p.name)}">
+      <div class="grid2"><div><label>Precio ($)</label><input name="price" type="number" min="1" step="0.5" required value="${esc(p.price)}"></div>
+      <div><label>Ícono (emoji)</label><input name="emoji" maxlength="4" value="${esc(p.emoji)}"></div></div>
+      <label>Categoría</label><input name="cat" list="cats" required value="${esc(p.cat)}"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+      <label>Descripción</label><textarea name="desc" rows="3">${esc(p.desc)}</textarea>
+      <button class="btn block" style="margin-top:14px">Guardar</button>
+      ${id?`<button type="button" class="btn danger block" style="margin-top:8px" onclick="delProduct(${id})">Eliminar producto</button>`:''}
+    </form>`;
+  $('#pf').onsubmit = e => {
+    e.preventDefault(); const f=new FormData(e.target);
+    const data={name:f.get('name').trim(),price:+f.get('price'),emoji:f.get('emoji')||'🍽️',cat:f.get('cat').trim(),desc:f.get('desc').trim()};
+    if(id) Object.assign(prod(id),data); else S.products.push({id:S.nextId++,active:true,...data});
+    save(); closeSheet(); render(); toast(id?'Producto actualizado':'Producto agregado');
+  };
+  $('#sheetBg').classList.add('open');
+}
+function delProduct(id){ if(!confirm('¿Eliminar este producto del menú?')) return; S.products=S.products.filter(p=>p.id!==id); S.cart=S.cart.filter(i=>i.id!==id); save(); closeSheet(); render(); toast('Producto eliminado'); }
+
+/* ======== Instalación como app (PWA) ======== */
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if(['inicio','perfil'].includes(route())) render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('¡App instalada! 🎉'); render(); });
+function installCard(){
+  if(isStandalone()) return '';
+  return `<div class="card" style="display:flex;gap:12px;align-items:center;border:2px dashed var(--brand-2)">
+    <img src="icons/icon-192.png" alt="" width="48" height="48" style="border-radius:12px">
+    <div style="flex:1"><b>Instala Sabor Express</b><div class="muted">Tenla en tu pantalla de inicio, también sin internet.</div></div>
+    <button class="btn sm" onclick="installApp()">Instalar</button>
+  </div>`;
+}
+async function installApp(){
+  if(installEvt){ installEvt.prompt(); await installEvt.userChoice; installEvt=null; render(); return; }
+  $('#sheet').innerHTML = isIOS() ? `
+    <h2>Instalar en iPhone / iPad</h2>
+    <ol style="padding-left:20px;line-height:1.9;font-size:15px">
+      <li>Abre esta página en <b>Safari</b>.</li>
+      <li>Toca el botón <b>Compartir</b> <span style="font-size:18px">⬆️</span> (abajo o arriba).</li>
+      <li>Elige <b>“Agregar a pantalla de inicio”</b>.</li>
+      <li>Toca <b>Agregar</b>. El ícono aparecerá junto a tus apps.</li>
+    </ol>
+    <button class="btn block" style="margin-top:12px" onclick="closeSheet()">Entendido</button>` : `
+    <h2>Instalar en Android</h2>
+    <ol style="padding-left:20px;line-height:1.9;font-size:15px">
+      <li>Abre esta página en <b>Chrome</b>.</li>
+      <li>Toca el menú <b>⋮</b> (arriba a la derecha).</li>
+      <li>Elige <b>“Instalar app”</b> o <b>“Agregar a pantalla principal”</b>.</li>
+      <li>Confirma con <b>Instalar</b>.</li>
+    </ol>
+    <button class="btn block" style="margin-top:12px" onclick="closeSheet()">Entendido</button>`;
+  $('#sheetBg').classList.add('open');
+}
+if('serviceWorker' in navigator && location.protocol !== 'file:'){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+/* ======== Menú lateral ======== */
+function closeDrawer(){ $('#drawer').classList.remove('open'); }
+$('#menuBtn').onclick = e => { e.stopPropagation(); $('#drawer').classList.toggle('open'); };
+$('#cartBtn').onclick = () => go('carrito');
+$('#view').addEventListener('click', closeDrawer);
+
+render();
+</script>
+</body>
+</html>
